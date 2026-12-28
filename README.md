@@ -1,1 +1,46 @@
-tge first basic setup
+# mool
+
+A minimal 32-bit x86 operating system written in freestanding C and NASM assembly. Booted with GRUB (Multiboot2) and tested in QEMU.
+
+## Requirements
+
+On Ubuntu / WSL2:
+
+```bash
+sudo apt install build-essential nasm grub-pc-bin grub-common xorriso mtools qemu-system-x86
+```
+
+## Build and Run
+
+```bash
+make        # build kernel.bin and mool.iso
+make run    # build and boot in QEMU
+make debug  # boot in QEMU with interrupt and reset logging
+make clean  # remove build artifacts
+```
+
+## Layout
+
+```text
+boot/
+  boot.asm        Multiboot2 header, 16 KB stack, calls kernel_main
+  grub.cfg        GRUB menu entry
+kernel/
+  linker.ld       Places the kernel at physical address 0x100000 (1 MB)
+  kernel.c        Kernel entry point
+  vga.c / vga.h   80x25 monochrome VGA text-mode driver (0xB8000)
+  io.h            Inline assembly port I/O (inb, outb, io_wait)
+  gdt.c / gdt.h   Global Descriptor Table (Null, Kernel Code, Kernel Data)
+  idt.c / idt.h   Interrupt Descriptor Table and exception handler
+  isr.asm         ISR stubs for CPU exceptions 0-31
+  pic.c / pic.h   8259 PIC remapping (IRQ 0-15 -> INT 32-47)
+Makefile          Build and QEMU targets
+plan.md           Development roadmap
+```
+
+## Status
+
+- Phase 1.1: Multiboot2 boot, linker script, VGA text output
+- Phase 1.2: Port I/O, GDT, IDT, exception stubs, PIC remapping
+
+Next: PIT timer, PS/2 keyboard driver, and minimal shell.

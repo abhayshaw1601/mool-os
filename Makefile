@@ -9,8 +9,8 @@ CFLAGS   = -m32 -ffreestanding -nostdlib -fno-pie -fno-stack-protector -Wall -We
 LDFLAGS  = -m elf_i386 -T kernel/linker.ld
 
 # Sources and objects
-ASM_SRCS = boot/boot.asm
-C_SRCS   = kernel/kernel.c kernel/vga.c
+ASM_SRCS = boot/boot.asm kernel/isr.asm
+C_SRCS   = kernel/kernel.c kernel/vga.c kernel/gdt.c kernel/idt.c kernel/pic.c
 OBJS     = $(ASM_SRCS:.asm=.o) $(C_SRCS:.c=.o)
 
 # Output targets
