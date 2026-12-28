@@ -1,0 +1,46 @@
+# Toolchain
+ASM = nasm
+CC  = gcc
+LD  = ld
+
+# Flags
+ASMFLAGS = -f elf32
+CFLAGS   = -m32 -ffreestanding -nostdlib -fno-pie -fno-stack-protector -Wall -Wextra -Ikernel
+LDFLAGS  = -m elf_i386 -T kernel/linker.ld
+
+# Sources and objects
+ASM_SRCS = boot/boot.asm
+C_SRCS   = kernel/kernel.c kernel/vga.c
+OBJS     = $(ASM_SRCS:.asm=.o) $(C_SRCS:.c=.o)
+
+# Output targets
+KERNEL = kernel.bin
+ISO    = mool.iso
+
+.PHONY: all run debug clean
+
+all: $(ISO)
+
+%.o: %.asm
+	$(ASM) $(ASMFLAGS) $< -o $@
+
+%.o: %.c
+	$(CC) $(CFLAGS) -c $< -o $@
+
+$(KERNEL): $(OBJS) kernel/linker.ld
+	$(LD) $(LDFLAGS) -o $@ $(OBJS)
+
+$(ISO): $(KERNEL) boot/grub.cfg
+	mkdir -p isodir/boot/grub
+	cp $(KERNEL) isodir/boot/$(KERNEL)
+	cp boot/grub.cfg isodir/boot/grub/grub.cfg
+	grub-mkrescue -o $(ISO) isodir
+
+run: $(ISO)
+	qemu-system-i386 -cdrom $(ISO)
+
+debug: $(ISO)
+	qemu-system-i386 -cdrom $(ISO) -d int,cpu_reset -no-reboot
+
+clean:
+	rm -rf $(OBJS) $(KERNEL) $(ISO) isodir
