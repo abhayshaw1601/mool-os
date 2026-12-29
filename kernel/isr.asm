@@ -2,6 +2,7 @@
 
 bits 32
 extern exception_handler
+extern irq_handler
 
 ; Macro for exceptions that do NOT push an error code onto the stack
 %macro ISR_NOERRCODE 1
@@ -69,7 +70,8 @@ isr_common_stub:
     call exception_handler
     add esp, 4              ; Pop argument
 
-    pop ds                  ; Restore original data segment
+    pop eax                 ; Restore original data segment into ax
+    mov ds, ax
     mov es, ax
     mov fs, ax
     mov gs, ax
@@ -77,3 +79,53 @@ isr_common_stub:
     popa                    ; Restore general-purpose registers
     add esp, 8              ; Clean up pushed interrupt number and error code
     iret                    ; Return from interrupt
+
+; Macro for hardware IRQs (remapped to INT 32-47)
+%macro IRQ 2
+global irq%1
+irq%1:
+    push dword 0            ; Dummy error code
+    push dword %2           ; Interrupt vector (32 + irq)
+    jmp irq_common_stub
+%endmacro
+
+IRQ  0, 32                  ; PIT Timer
+IRQ  1, 33                  ; PS/2 Keyboard
+IRQ  2, 34
+IRQ  3, 35
+IRQ  4, 36
+IRQ  5, 37
+IRQ  6, 38
+IRQ  7, 39
+IRQ  8, 40
+IRQ  9, 41
+IRQ 10, 42
+IRQ 11, 43
+IRQ 12, 44
+IRQ 13, 45
+IRQ 14, 46
+IRQ 15, 47
+
+irq_common_stub:
+    pusha
+    push ds
+
+    mov ax, 0x10
+    mov ds, ax
+    mov es, ax
+    mov fs, ax
+    mov gs, ax
+
+    push esp
+    call irq_handler
+    add esp, 4
+
+    pop eax
+    mov ds, ax
+    mov es, ax
+    mov fs, ax
+    mov gs, ax
+
+    popa
+    add esp, 8
+    iret

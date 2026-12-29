@@ -1,4 +1,5 @@
 #include "idt.h"
+#include "pic.h"
 #include "vga.h"
 
 /* One 8-byte entry in the Interrupt Descriptor Table */
@@ -18,6 +19,7 @@ struct idt_ptr {
 
 static struct idt_entry idt[256];
 static struct idt_ptr   idtp;
+static irq_callback_t   irq_handlers[16];
 
 /* External ISR stubs defined in kernel/isr.asm */
 extern void isr0(void);  extern void isr1(void);  extern void isr2(void);  extern void isr3(void);
@@ -28,6 +30,11 @@ extern void isr16(void); extern void isr17(void); extern void isr18(void); exter
 extern void isr20(void); extern void isr21(void); extern void isr22(void); extern void isr23(void);
 extern void isr24(void); extern void isr25(void); extern void isr26(void); extern void isr27(void);
 extern void isr28(void); extern void isr29(void); extern void isr30(void); extern void isr31(void);
+
+extern void irq0(void);  extern void irq1(void);  extern void irq2(void);  extern void irq3(void);
+extern void irq4(void);  extern void irq5(void);  extern void irq6(void);  extern void irq7(void);
+extern void irq8(void);  extern void irq9(void);  extern void irq10(void); extern void irq11(void);
+extern void irq12(void); extern void irq13(void); extern void irq14(void); extern void irq15(void);
 
 static const char* exception_messages[32] = {
     "Division By Zero",
@@ -91,8 +98,35 @@ void idt_init(void) {
         idt_set_gate((uint8_t)i, stubs[i], 0x08, 0x8E);
     }
 
+    /* Install hardware IRQ handlers (INT 32-47) */
+    uint32_t irq_stubs[16] = {
+        (uint32_t)irq0,  (uint32_t)irq1,  (uint32_t)irq2,  (uint32_t)irq3,
+        (uint32_t)irq4,  (uint32_t)irq5,  (uint32_t)irq6,  (uint32_t)irq7,
+        (uint32_t)irq8,  (uint32_t)irq9,  (uint32_t)irq10, (uint32_t)irq11,
+        (uint32_t)irq12, (uint32_t)irq13, (uint32_t)irq14, (uint32_t)irq15
+    };
+
+    for (int i = 0; i < 16; i++) {
+        irq_handlers[i] = 0;
+        idt_set_gate((uint8_t)(32 + i), irq_stubs[i], 0x08, 0x8E);
+    }
+
     /* Load the IDT into the CPU */
     __asm__ volatile ("lidt (%0)" : : "r"(&idtp) : "memory");
+}
+
+void idt_register_irq(uint8_t irq, irq_callback_t handler) {
+    if (irq < 16) {
+        irq_handlers[irq] = handler;
+    }
+}
+
+void irq_handler(registers_t* regs) {
+    uint8_t irq = (uint8_t)(regs->int_no - 32);
+    if (irq < 16 && irq_handlers[irq] != 0) {
+        irq_handlers[irq](regs);
+    }
+    pic_send_eoi(irq);
 }
 
 void exception_handler(registers_t* regs) {

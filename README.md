@@ -32,8 +32,10 @@ kernel/
   io.h            Inline assembly port I/O (inb, outb, io_wait)
   gdt.c / gdt.h   Global Descriptor Table (Null, Kernel Code, Kernel Data)
   idt.c / idt.h   Interrupt Descriptor Table and exception handler
-  isr.asm         ISR stubs for CPU exceptions 0-31
+  isr.asm         ISR stubs for CPU exceptions 0-31 and IRQs 0-15
   pic.c / pic.h   8259 PIC remapping (IRQ 0-15 -> INT 32-47)
+  timer.c / .h    PIT (IRQ0) system tick and uptime counter
+  keyboard.c / .h PS/2 (IRQ1) keyboard scancode driver
 Makefile          Build and QEMU targets
 plan.md           Development roadmap
 ```
@@ -42,5 +44,6 @@ plan.md           Development roadmap
 
 - Phase 1.1: Multiboot2 boot, linker script, VGA text output
 - Phase 1.2: Port I/O, GDT, IDT, exception stubs, PIC remapping
+- Phase 1.3: PIT timer (100 Hz) and PS/2 keyboard driver
 
-Next: PIT timer, PS/2 keyboard driver, and minimal shell.
+Next: minimal command shell.
