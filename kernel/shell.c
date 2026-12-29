@@ -1,6 +1,7 @@
 #include "shell.h"
 #include "string.h"
 #include "timer.h"
+#include "pmm.h"
 #include "vga.h"
 
 #define SHELL_BUF_SIZE 128
@@ -42,6 +43,7 @@ static void execute_command(const char* cmd) {
         vga_puts("  clear        - clear the screen\n");
         vga_puts("  echo <text>  - print text back to screen\n");
         vga_puts("  uptime       - show elapsed seconds since boot\n");
+        vga_puts("  mem          - show physical memory stats\n");
     } else if (strcmp(cmd, "clear") == 0) {
         vga_clear();
     } else if (strncmp(cmd, "echo ", 5) == 0) {
@@ -53,6 +55,22 @@ static void execute_command(const char* cmd) {
         vga_puts("Uptime: ");
         print_uint(timer_get_seconds());
         vga_puts("s\n");
+    } else if (strcmp(cmd, "mem") == 0) {
+        uint32_t total_kb = pmm_get_total_kb();
+        vga_puts("Total RAM:   ");
+        print_uint(total_kb / 1024);
+        vga_puts(" MB (");
+        print_uint(total_kb);
+        vga_puts(" KB)\n");
+        vga_puts("Total frames: ");
+        print_uint(pmm_get_total_frames());
+        vga_putchar('\n');
+        vga_puts("Used frames:  ");
+        print_uint(pmm_get_used_frames());
+        vga_putchar('\n');
+        vga_puts("Free frames:  ");
+        print_uint(pmm_get_free_frames());
+        vga_putchar('\n');
     } else {
         vga_puts("Unknown command: ");
         vga_puts(cmd);

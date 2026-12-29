@@ -5,8 +5,9 @@
 #include "timer.h"
 #include "keyboard.h"
 #include "shell.h"
+#include "pmm.h"
 
-void kernel_main(void) {
+void kernel_main(uint32_t mb_magic, uint32_t mb_info_addr) {
     vga_clear();
     vga_puts("========================================\n");
     vga_puts("  mool - x86 32-bit Protected Mode\n");
@@ -27,7 +28,10 @@ void kernel_main(void) {
     vga_puts("[OK] PIT timer initialized (100 Hz).\n");
 
     keyboard_init();
-    vga_puts("[OK] PS/2 keyboard initialized.\n\n");
+    vga_puts("[OK] PS/2 keyboard initialized.\n");
+
+    pmm_init(mb_magic, mb_info_addr);
+    vga_puts("[OK] PMM initialized (4 KB frame bitmap).\n\n");
 
     shell_init();
 

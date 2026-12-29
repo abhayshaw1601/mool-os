@@ -28,6 +28,8 @@ extern kernel_main
 
 _start:
     mov esp, stack_top                          ; Set up the stack pointer (grows downward)
+    push ebx                                    ; 2nd arg: Multiboot2 info struct address
+    push eax                                    ; 1st arg: Multiboot2 magic (0x36D76289)
     call kernel_main                            ; Call our C kernel entry point
 
     cli                                         ; Disable interrupts

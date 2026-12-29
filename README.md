@@ -38,6 +38,7 @@ kernel/
   keyboard.c / .h PS/2 (IRQ1) keyboard scancode driver
   string.c / .h   Freestanding string helpers (strlen, strcmp, strncmp)
   shell.c / .h    Minimal built-in command shell
+  pmm.c / pmm.h   Physical memory manager (4 KB frame bitmap)
 Makefile          Build and QEMU targets
 plan.md           Development roadmap
 ```
@@ -48,5 +49,6 @@ plan.md           Development roadmap
 - Phase 1.2: Port I/O, GDT, IDT, exception stubs, PIC remapping
 - Phase 1.3: PIT timer (100 Hz) and PS/2 keyboard driver
 - Phase 1.4: Minimal command shell (`help`, `clear`, `echo`, `uptime`)
+- Phase 2.1: Multiboot2 memory detection and PMM bitmap allocator (`mem`)
 
-Next: Phase 2 (memory detection, PMM, paging, kernel heap).
+Next: x86 paging and kernel heap.
