@@ -6,6 +6,7 @@
 #include "keyboard.h"
 #include "shell.h"
 #include "pmm.h"
+#include "paging.h"
 
 void kernel_main(uint32_t mb_magic, uint32_t mb_info_addr) {
     vga_clear();
@@ -31,7 +32,18 @@ void kernel_main(uint32_t mb_magic, uint32_t mb_info_addr) {
     vga_puts("[OK] PS/2 keyboard initialized.\n");
 
     pmm_init(mb_magic, mb_info_addr);
-    vga_puts("[OK] PMM initialized (4 KB frame bitmap).\n\n");
+    vga_puts("[OK] PMM initialized (4 KB frame bitmap).\n");
+
+    paging_init();
+    vga_puts("[OK] Paging enabled (first 4 MB identity-mapped).\n\n");
+
+    /*
+     * Phase 2.2 milestone test: uncomment to trigger a Page Fault with CR2 = 0xDEADBEEF
+     *
+     * volatile uint32_t* bad_ptr = (uint32_t*)0xDEADBEEF;
+     * volatile uint32_t val = *bad_ptr;
+     * (void)val;
+     */
 
     shell_init();
 

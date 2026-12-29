@@ -39,6 +39,7 @@ kernel/
   string.c / .h   Freestanding string helpers (strlen, strcmp, strncmp)
   shell.c / .h    Minimal built-in command shell
   pmm.c / pmm.h   Physical memory manager (4 KB frame bitmap)
+  paging.c / .h   32-bit 2-level paging and page fault handler
 Makefile          Build and QEMU targets
 plan.md           Development roadmap
 ```
@@ -50,5 +51,6 @@ plan.md           Development roadmap
 - Phase 1.3: PIT timer (100 Hz) and PS/2 keyboard driver
 - Phase 1.4: Minimal command shell (`help`, `clear`, `echo`, `uptime`)
 - Phase 2.1: Multiboot2 memory detection and PMM bitmap allocator (`mem`)
+- Phase 2.2: 32-bit paging (identity-mapped 4 MB) and page fault handler
 
-Next: x86 paging and kernel heap.
+Next: kernel heap allocator (`kmalloc` / `kfree`).

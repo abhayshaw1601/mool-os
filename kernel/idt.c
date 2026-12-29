@@ -1,5 +1,6 @@
 #include "idt.h"
 #include "pic.h"
+#include "paging.h"
 #include "vga.h"
 
 /* One 8-byte entry in the Interrupt Descriptor Table */
@@ -130,6 +131,11 @@ void irq_handler(registers_t* regs) {
 }
 
 void exception_handler(registers_t* regs) {
+    if (regs->int_no == 14) {
+        page_fault_handler(regs);
+        return;
+    }
+
     vga_puts("\n[KERNEL PANIC] CPU Exception: ");
     if (regs->int_no < 32) {
         vga_puts(exception_messages[regs->int_no]);
