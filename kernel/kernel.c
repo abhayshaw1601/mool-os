@@ -39,11 +39,11 @@ void kernel_main(uint32_t mb_magic, uint32_t mb_info_addr) {
 
     /*
      * Phase 2.2 milestone test: uncomment to trigger a Page Fault with CR2 = 0xDEADBEEF
-     *
-     * volatile uint32_t* bad_ptr = (uint32_t*)0xDEADBEEF;
-     * volatile uint32_t val = *bad_ptr;
-     * (void)val;
      */
+    // volatile uint32_t* bad_ptr = (uint32_t*)0xDEADBEEF;
+    // volatile uint32_t val = *bad_ptr;
+    // (void)val;
+     
 
     shell_init();
 
