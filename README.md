@@ -36,6 +36,8 @@ kernel/
   pic.c / pic.h   8259 PIC remapping (IRQ 0-15 -> INT 32-47)
   timer.c / .h    PIT (IRQ0) system tick and uptime counter
   keyboard.c / .h PS/2 (IRQ1) keyboard scancode driver
+  string.c / .h   Freestanding string helpers (strlen, strcmp, strncmp)
+  shell.c / .h    Minimal built-in command shell
 Makefile          Build and QEMU targets
 plan.md           Development roadmap
 ```
@@ -45,5 +47,6 @@ plan.md           Development roadmap
 - Phase 1.1: Multiboot2 boot, linker script, VGA text output
 - Phase 1.2: Port I/O, GDT, IDT, exception stubs, PIC remapping
 - Phase 1.3: PIT timer (100 Hz) and PS/2 keyboard driver
+- Phase 1.4: Minimal command shell (`help`, `clear`, `echo`, `uptime`)
 
-Next: minimal command shell.
+Next: Phase 2 (memory detection, PMM, paging, kernel heap).

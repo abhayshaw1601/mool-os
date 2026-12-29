@@ -1,0 +1,93 @@
+#include "shell.h"
+#include "string.h"
+#include "timer.h"
+#include "vga.h"
+
+#define SHELL_BUF_SIZE 128
+
+static char input_buf[SHELL_BUF_SIZE];
+static int  input_len = 0;
+
+static void print_prompt(void) {
+    vga_puts("mool> ");
+}
+
+static void print_uint(uint32_t value) {
+    char tmp[11];
+    int i = 0;
+
+    if (value == 0) {
+        vga_putchar('0');
+        return;
+    }
+
+    while (value > 0) {
+        tmp[i++] = (char)('0' + (value % 10));
+        value /= 10;
+    }
+
+    while (i > 0) {
+        vga_putchar(tmp[--i]);
+    }
+}
+
+static void execute_command(const char* cmd) {
+    if (cmd[0] == '\0') {
+        return;
+    }
+
+    if (strcmp(cmd, "help") == 0) {
+        vga_puts("Available commands:\n");
+        vga_puts("  help         - list available commands\n");
+        vga_puts("  clear        - clear the screen\n");
+        vga_puts("  echo <text>  - print text back to screen\n");
+        vga_puts("  uptime       - show elapsed seconds since boot\n");
+    } else if (strcmp(cmd, "clear") == 0) {
+        vga_clear();
+    } else if (strncmp(cmd, "echo ", 5) == 0) {
+        vga_puts(cmd + 5);
+        vga_putchar('\n');
+    } else if (strcmp(cmd, "echo") == 0) {
+        vga_putchar('\n');
+    } else if (strcmp(cmd, "uptime") == 0) {
+        vga_puts("Uptime: ");
+        print_uint(timer_get_seconds());
+        vga_puts("s\n");
+    } else {
+        vga_puts("Unknown command: ");
+        vga_puts(cmd);
+        vga_putchar('\n');
+    }
+}
+
+void shell_init(void) {
+    input_len = 0;
+    input_buf[0] = '\0';
+    print_prompt();
+}
+
+void shell_handle_char(char c) {
+    if (c == '\b') {
+        if (input_len > 0) {
+            input_len--;
+            input_buf[input_len] = '\0';
+            vga_putchar('\b');
+        }
+        return;
+    }
+
+    if (c == '\n') {
+        vga_putchar('\n');
+        input_buf[input_len] = '\0';
+        execute_command(input_buf);
+        input_len = 0;
+        input_buf[0] = '\0';
+        print_prompt();
+        return;
+    }
+
+    if (input_len < SHELL_BUF_SIZE - 1) {
+        input_buf[input_len++] = c;
+        vga_putchar(c);
+    }
+}

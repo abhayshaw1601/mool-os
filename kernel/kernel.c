@@ -4,6 +4,7 @@
 #include "pic.h"
 #include "timer.h"
 #include "keyboard.h"
+#include "shell.h"
 
 void kernel_main(void) {
     vga_clear();
@@ -28,10 +29,10 @@ void kernel_main(void) {
     keyboard_init();
     vga_puts("[OK] PS/2 keyboard initialized.\n\n");
 
+    shell_init();
+
     /* Enable hardware interrupts */
     __asm__ volatile ("sti");
-
-    vga_puts("Type something: ");
 
     for (;;) {
         __asm__ volatile ("hlt");

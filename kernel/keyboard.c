@@ -1,7 +1,7 @@
 #include "keyboard.h"
 #include "idt.h"
 #include "io.h"
-#include "vga.h"
+#include "shell.h"
 
 #define KBD_DATA_PORT 0x60
 
@@ -50,7 +50,7 @@ static void keyboard_callback(registers_t* regs) {
 
     char c = shift_held ? scancode_shifted[scancode] : scancode_normal[scancode];
     if (c != 0) {
-        vga_putchar(c);
+        shell_handle_char(c);
     }
 }
 
