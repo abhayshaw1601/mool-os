@@ -7,6 +7,7 @@
 #include "shell.h"
 #include "pmm.h"
 #include "paging.h"
+#include "heap.h"
 
 void kernel_main(uint32_t mb_magic, uint32_t mb_info_addr) {
     vga_clear();
@@ -35,7 +36,10 @@ void kernel_main(uint32_t mb_magic, uint32_t mb_info_addr) {
     vga_puts("[OK] PMM initialized (4 KB frame bitmap).\n");
 
     paging_init();
-    vga_puts("[OK] Paging enabled (first 4 MB identity-mapped).\n\n");
+    vga_puts("[OK] Paging enabled (first 4 MB identity-mapped).\n");
+
+    heap_init();
+    vga_puts("[OK] Kernel heap initialized (64 KB @ 0x00400000).\n\n");
 
     /*
      * Phase 2.2 milestone test: uncomment to trigger a Page Fault with CR2 = 0xDEADBEEF
