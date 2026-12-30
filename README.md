@@ -41,6 +41,8 @@ kernel/
   pmm.c / pmm.h   Physical memory manager (4 KB frame bitmap)
   paging.c / .h   32-bit 2-level paging and page fault handler
   heap.c / heap.h Kernel heap allocator (kmalloc / kfree)
+  thread.c / .h   Kernel threads and round-robin yielding
+  switch.asm      Assembly stack context_switch routine
 Makefile          Build and QEMU targets
 plan.md           Development roadmap
 ```
@@ -54,5 +56,6 @@ plan.md           Development roadmap
 - Phase 2.1: Multiboot2 memory detection and PMM bitmap allocator (`mem`)
 - Phase 2.2: 32-bit paging (identity-mapped 4 MB) and page fault handler
 - Phase 2.3: Kernel heap allocator (`kmalloc` / `kfree` with splitting and coalescing)
+- Phase 3.1: Kernel threads and `context_switch`
 
-Next: Phase 3 (kernel threads, context switching, preemptive scheduler).
+Next: preemptive round-robin scheduling on the PIT timer tick.
