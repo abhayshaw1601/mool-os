@@ -46,7 +46,10 @@ kernel/
   switch.asm      Assembly stack context_switch routine
   sync.c / sync.h Spinlock and mutex primitives (xchg)
   usermode.c / .h User stack mapping and Ring 3 transition helper
-  usermode.asm    enter_usermode iret stub (Ring 0 -> Ring 3)
+  usermode_asm.asm enter_usermode iret stub (Ring 0 -> Ring 3)
+  syscall.c / .h  int 0x80 syscall dispatcher
+user/
+  ulib.c / ulib.h User-space syscall wrappers
 Makefile          Build and QEMU targets
 plan.md           Development roadmap
 ```
@@ -65,5 +68,6 @@ plan.md           Development roadmap
 - Phase 3.3: Spinlock and mutex primitives (`sync.c`)
 - Phase 4.1: GDT Ring 3 segments and TSS (`ltr`)
 - Phase 4.2: User stack mapping and `enter_usermode` (`iret` to Ring 3)
+- Phase 4.3: `int 0x80` system call interface and `user/ulib.c`
 
-Next: `int 0x80` system call interface.
+Next: Phase 5 (VFS, initrd, ELF32 loader).

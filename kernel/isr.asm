@@ -3,6 +3,7 @@
 bits 32
 extern exception_handler
 extern irq_handler
+extern syscall_handler
 
 ; Macro for exceptions that do NOT push an error code onto the stack
 %macro ISR_NOERRCODE 1
@@ -118,6 +119,34 @@ irq_common_stub:
 
     push esp
     call irq_handler
+    add esp, 4
+
+    pop eax
+    mov ds, ax
+    mov es, ax
+    mov fs, ax
+    mov gs, ax
+
+    popa
+    add esp, 8
+    iret
+
+; Software interrupt stub for syscalls (int 0x80)
+global isr128
+isr128:
+    push dword 0            ; Dummy error code
+    push dword 128          ; Interrupt vector 0x80
+    pusha
+    push ds
+
+    mov ax, 0x10
+    mov ds, ax
+    mov es, ax
+    mov fs, ax
+    mov gs, ax
+
+    push esp
+    call syscall_handler
     add esp, 4
 
     pop eax

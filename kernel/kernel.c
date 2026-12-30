@@ -9,6 +9,7 @@
 #include "paging.h"
 #include "heap.h"
 #include "thread.h"
+#include "syscall.h"
 
 // P3.3 uncomment to test concurrency
 // static void thread_a(void) {
@@ -58,7 +59,10 @@ void kernel_main(uint32_t mb_magic, uint32_t mb_info_addr) {
     vga_puts("[OK] Kernel heap initialized (64 KB @ 0x00400000).\n");
 
     thread_init();
-    vga_puts("[OK] Kernel thread manager initialized.\n\n");
+    vga_puts("[OK] Kernel thread manager initialized.\n");
+
+    syscall_init();
+    vga_puts("[OK] Syscall interface initialized (int 0x80).\n\n");
     //p3.3 uncomment for concurrent threads test
     // thread_create(thread_a);
     // thread_create(thread_b);
