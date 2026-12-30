@@ -30,7 +30,8 @@ kernel/
   kernel.c        Kernel entry point
   vga.c / vga.h   80x25 monochrome VGA text-mode driver (0xB8000)
   io.h            Inline assembly port I/O (inb, outb, io_wait)
-  gdt.c / gdt.h   Global Descriptor Table (Null, Kernel Code, Kernel Data)
+  gdt.c / gdt.h   Global Descriptor Table (Ring 0/3 segments + TSS)
+  tss.c / tss.h   Task State Segment (esp0 updated on context switch)
   idt.c / idt.h   Interrupt Descriptor Table and exception handler
   isr.asm         ISR stubs for CPU exceptions 0-31 and IRQs 0-15
   pic.c / pic.h   8259 PIC remapping (IRQ 0-15 -> INT 32-47)
@@ -60,5 +61,6 @@ plan.md           Development roadmap
 - Phase 3.1: Kernel threads and `context_switch`
 - Phase 3.2: Preemptive round-robin scheduling on PIT ticks (`threads`)
 - Phase 3.3: Spinlock and mutex primitives (`sync.c`)
+- Phase 4.1: GDT Ring 3 segments and TSS (`ltr`)
 
-Next: Phase 4 (Ring 3 user space, TSS, and `int 0x80` syscalls).
+Next: entering Ring 3 user mode and `int 0x80` syscalls.

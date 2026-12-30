@@ -1,4 +1,5 @@
 #include "gdt.h"
+#include "tss.h"
 
 /* One 8-byte entry in the Global Descriptor Table */
 struct gdt_entry {
@@ -16,7 +17,7 @@ struct gdt_ptr {
     uint32_t base;        /* Linear address of the GDT */
 } __attribute__((packed));
 
-static struct gdt_entry gdt[3];
+static struct gdt_entry gdt[6];
 static struct gdt_ptr   gp;
 
 static void gdt_set_gate(int num, uint32_t base, uint32_t limit, uint8_t access, uint8_t gran) {
@@ -31,17 +32,27 @@ static void gdt_set_gate(int num, uint32_t base, uint32_t limit, uint8_t access,
 }
 
 void gdt_init(void) {
-    gp.limit = (sizeof(struct gdt_entry) * 3) - 1;
+    gp.limit = (sizeof(struct gdt_entry) * 6) - 1;
     gp.base  = (uint32_t)&gdt;
 
     /* 0: Null descriptor (required by x86 hardware) */
     gdt_set_gate(0, 0, 0, 0, 0);
 
-    /* 1: Kernel Code Segment (selector 0x08): base=0, limit=4GB, access=0x9A, gran=0xCF */
+    /* 1: Kernel Code Segment (selector 0x08): Ring 0 */
     gdt_set_gate(1, 0, 0xFFFFFFFF, 0x9A, 0xCF);
 
-    /* 2: Kernel Data Segment (selector 0x10): base=0, limit=4GB, access=0x92, gran=0xCF */
+    /* 2: Kernel Data Segment (selector 0x10): Ring 0 */
     gdt_set_gate(2, 0, 0xFFFFFFFF, 0x92, 0xCF);
+
+    /* 3: User Code Segment (selector 0x18 / 0x1B with RPL 3): Ring 3 */
+    gdt_set_gate(3, 0, 0xFFFFFFFF, 0xFA, 0xCF);
+
+    /* 4: User Data Segment (selector 0x20 / 0x23 with RPL 3): Ring 3 */
+    gdt_set_gate(4, 0, 0xFFFFFFFF, 0xF2, 0xCF);
+
+    /* 5: Task State Segment (selector 0x28) */
+    tss_init(0x10, 0);
+    gdt_set_gate(5, tss_get_base(), tss_get_limit(), 0x89, 0x00);
 
     /* Load the GDT and flush all segment registers */
     __asm__ volatile (
@@ -58,4 +69,7 @@ void gdt_init(void) {
         : "r"(&gp)
         : "eax", "memory"
     );
+
+    /* Load the TSS register */
+    tss_flush();
 }

@@ -1,6 +1,7 @@
 #include "thread.h"
 #include "heap.h"
 #include "sync.h"
+#include "tss.h"
 
 static spinlock_t sched_lock = {0, 0};
 
@@ -88,6 +89,9 @@ void thread_yield(void) {
     }
     next->state = THREAD_RUNNING;
     current_thread = next;
+    if (next->stack_base != 0) {
+        tss_set_kernel_stack((uint32_t)((uint8_t*)next->stack_base + THREAD_STACK_SIZE));
+    }
     spinlock_release(&sched_lock);
 
     context_switch(&prev->esp, next->esp);

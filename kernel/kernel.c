@@ -34,7 +34,7 @@ void kernel_main(uint32_t mb_magic, uint32_t mb_info_addr) {
     vga_puts("[OK] VGA 80x25 text driver initialized.\n");
 
     gdt_init();
-    vga_puts("[OK] GDT initialized (Null, Code, Data).\n");
+    vga_puts("[OK] GDT + TSS initialized (Ring 0/3 + TSS).\n");
 
     idt_init();
     vga_puts("[OK] IDT initialized (256 entries, ISR 0-31, IRQ 0-15).\n");
