@@ -57,5 +57,6 @@ plan.md           Development roadmap
 - Phase 2.2: 32-bit paging (identity-mapped 4 MB) and page fault handler
 - Phase 2.3: Kernel heap allocator (`kmalloc` / `kfree` with splitting and coalescing)
 - Phase 3.1: Kernel threads and `context_switch`
+- Phase 3.2/3.3: Preemptive round-robin scheduling on PIT ticks (`threads`)
 
-Next: preemptive round-robin scheduling on the PIT timer tick.
+Next: Phase 4 (Ring 3 user space, TSS, and `int 0x80` syscalls).

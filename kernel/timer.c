@@ -1,6 +1,8 @@
 #include "timer.h"
 #include "idt.h"
+#include "pic.h"
 #include "io.h"
+#include "thread.h"
 
 #define PIT_CHANNEL0 0x40
 #define PIT_COMMAND  0x43
@@ -12,6 +14,9 @@ static uint32_t timer_freq = 100;
 static void timer_callback(registers_t* regs) {
     (void)regs;
     timer_ticks++;
+    /* Send EOI before switching stacks so the PIT keeps firing */
+    pic_send_eoi(0);
+    thread_schedule_tick();
 }
 
 void timer_init(uint32_t frequency_hz) {

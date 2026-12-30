@@ -99,3 +99,28 @@ void thread_exit(void) {
 thread_t* thread_current(void) {
     return current_thread;
 }
+
+void thread_schedule_tick(void) {
+    static uint32_t slice = 0;
+    slice++;
+    /* Preempt every 5 timer ticks (50 ms at 100 Hz) */
+    if (slice >= 5) {
+        slice = 0;
+        thread_yield();
+    }
+}
+
+uint32_t thread_count(void) {
+    if (current_thread == 0) {
+        return 0;
+    }
+    uint32_t count = 0;
+    thread_t* t = current_thread;
+    do {
+        if (t->state != THREAD_DEAD) {
+            count++;
+        }
+        t = t->next;
+    } while (t != current_thread);
+    return count;
+}

@@ -2,6 +2,7 @@
 #include "string.h"
 #include "timer.h"
 #include "pmm.h"
+#include "thread.h"
 #include "vga.h"
 
 #define SHELL_BUF_SIZE 128
@@ -44,6 +45,7 @@ static void execute_command(const char* cmd) {
         vga_puts("  echo <text>  - print text back to screen\n");
         vga_puts("  uptime       - show elapsed seconds since boot\n");
         vga_puts("  mem          - show physical memory stats\n");
+        vga_puts("  threads      - show active kernel thread count\n");
     } else if (strcmp(cmd, "clear") == 0) {
         vga_clear();
     } else if (strncmp(cmd, "echo ", 5) == 0) {
@@ -70,6 +72,10 @@ static void execute_command(const char* cmd) {
         vga_putchar('\n');
         vga_puts("Free frames:  ");
         print_uint(pmm_get_free_frames());
+        vga_putchar('\n');
+    } else if (strcmp(cmd, "threads") == 0) {
+        vga_puts("Active threads: ");
+        print_uint(thread_count());
         vga_putchar('\n');
     } else {
         vga_puts("Unknown command: ");

@@ -21,6 +21,8 @@ void thread_init(void);
 thread_t* thread_create(void (*entry)(void));
 void thread_yield(void);
 void thread_exit(void);
+void thread_schedule_tick(void);
+uint32_t thread_count(void);
 thread_t* thread_current(void);
 
 #endif
