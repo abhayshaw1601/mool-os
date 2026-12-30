@@ -1,5 +1,8 @@
 #include "thread.h"
 #include "heap.h"
+#include "sync.h"
+
+static spinlock_t sched_lock = {0, 0};
 
 extern void context_switch(uint32_t* old_esp, uint32_t new_esp);
 
@@ -53,8 +56,10 @@ thread_t* thread_create(void (*entry)(void)) {
     t->state      = THREAD_READY;
 
     /* Insert into circular ready list right after current_thread */
+    spinlock_acquire(&sched_lock);
     t->next = current_thread->next;
     current_thread->next = t;
+    spinlock_release(&sched_lock);
 
     return t;
 }
@@ -64,6 +69,7 @@ void thread_yield(void) {
         return;
     }
 
+    spinlock_acquire(&sched_lock);
     thread_t* prev = current_thread;
     thread_t* next = prev->next;
 
@@ -73,6 +79,7 @@ void thread_yield(void) {
     }
 
     if (next == prev) {
+        spinlock_release(&sched_lock);
         return;
     }
 
@@ -81,6 +88,7 @@ void thread_yield(void) {
     }
     next->state = THREAD_RUNNING;
     current_thread = next;
+    spinlock_release(&sched_lock);
 
     context_switch(&prev->esp, next->esp);
 }
@@ -114,6 +122,7 @@ uint32_t thread_count(void) {
     if (current_thread == 0) {
         return 0;
     }
+    spinlock_acquire(&sched_lock);
     uint32_t count = 0;
     thread_t* t = current_thread;
     do {
@@ -122,5 +131,6 @@ uint32_t thread_count(void) {
         }
         t = t->next;
     } while (t != current_thread);
+    spinlock_release(&sched_lock);
     return count;
 }

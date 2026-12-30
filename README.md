@@ -43,6 +43,7 @@ kernel/
   heap.c / heap.h Kernel heap allocator (kmalloc / kfree)
   thread.c / .h   Kernel threads and round-robin yielding
   switch.asm      Assembly stack context_switch routine
+  sync.c / sync.h Spinlock and mutex primitives (xchg)
 Makefile          Build and QEMU targets
 plan.md           Development roadmap
 ```
@@ -57,6 +58,7 @@ plan.md           Development roadmap
 - Phase 2.2: 32-bit paging (identity-mapped 4 MB) and page fault handler
 - Phase 2.3: Kernel heap allocator (`kmalloc` / `kfree` with splitting and coalescing)
 - Phase 3.1: Kernel threads and `context_switch`
-- Phase 3.2/3.3: Preemptive round-robin scheduling on PIT ticks (`threads`)
+- Phase 3.2: Preemptive round-robin scheduling on PIT ticks (`threads`)
+- Phase 3.3: Spinlock and mutex primitives (`sync.c`)
 
 Next: Phase 4 (Ring 3 user space, TSS, and `int 0x80` syscalls).

@@ -1,6 +1,9 @@
 #include "heap.h"
 #include "pmm.h"
 #include "paging.h"
+#include "sync.h"
+
+static spinlock_t heap_lock = {0, 0};
 
 /* Place kernel heap right after the 4 MB identity-mapped region */
 #define HEAP_START      0x00400000U
@@ -73,6 +76,7 @@ void* kmalloc(uint32_t size) {
     }
 
     size = align8(size);
+    spinlock_acquire(&heap_lock);
 
     for (;;) {
         block_header_t* curr = heap_head;
@@ -91,6 +95,7 @@ void* kmalloc(uint32_t size) {
                 }
 
                 curr->is_free = 0;
+                spinlock_release(&heap_lock);
                 return (void*)(curr + 1);
             }
             curr = curr->next;
@@ -98,6 +103,7 @@ void* kmalloc(uint32_t size) {
 
         /* No free block fit — expand heap and retry */
         if (!heap_expand(size + sizeof(block_header_t))) {
+            spinlock_release(&heap_lock);
             return 0;
         }
     }
@@ -108,6 +114,7 @@ void kfree(void* ptr) {
         return;
     }
 
+    spinlock_acquire(&heap_lock);
     block_header_t* block = ((block_header_t*)ptr) - 1;
     block->is_free = 1;
 
@@ -121,4 +128,5 @@ void kfree(void* ptr) {
             curr = curr->next;
         }
     }
+    spinlock_release(&heap_lock);
 }

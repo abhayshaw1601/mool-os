@@ -10,6 +10,21 @@
 #include "heap.h"
 #include "thread.h"
 
+// P3.3 uncomment to test concurrency
+// static void thread_a(void) {
+//     for (int i = 0; i < 10; i++) {
+//         vga_putchar('A');
+//         thread_yield();
+//     }
+// }
+
+// static void thread_b(void) {
+//     for (int i = 0; i < 10; i++) {
+//         vga_putchar('B');
+//         thread_yield();
+//     }
+// }
+
 void kernel_main(uint32_t mb_magic, uint32_t mb_info_addr) {
     vga_clear();
     vga_puts("========================================\n");
@@ -44,6 +59,9 @@ void kernel_main(uint32_t mb_magic, uint32_t mb_info_addr) {
 
     thread_init();
     vga_puts("[OK] Kernel thread manager initialized.\n\n");
+    //p3.3 uncomment for concurrent threads test
+    // thread_create(thread_a);
+    // thread_create(thread_b);
 
     /*
      * Phase 2.2 milestone test: uncomment to trigger a Page Fault with CR2 = 0xDEADBEEF

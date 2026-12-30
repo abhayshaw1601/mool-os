@@ -1,4 +1,7 @@
 #include "pmm.h"
+#include "sync.h"
+
+static spinlock_t pmm_lock = {0, 0};
 
 #define MULTIBOOT2_MAGIC   0x36D76289
 #define MB2_TAG_END        0
@@ -144,20 +147,25 @@ void pmm_init(uint32_t mb_magic, uint32_t mb_info_addr) {
 }
 
 uint32_t pmm_alloc_frame(void) {
+    spinlock_acquire(&pmm_lock);
     for (uint32_t f = 0; f < total_frames; f++) {
         if (!bitmap_test(f)) {
             bitmap_set(f);
+            spinlock_release(&pmm_lock);
             return f * PAGE_SIZE;
         }
     }
+    spinlock_release(&pmm_lock);
     return 0; /* Out of memory */
 }
 
 void pmm_free_frame(uint32_t addr) {
+    spinlock_acquire(&pmm_lock);
     uint32_t frame = addr / PAGE_SIZE;
     if (frame < total_frames) {
         bitmap_clear(frame);
     }
+    spinlock_release(&pmm_lock);
 }
 
 uint32_t pmm_get_total_frames(void) {
@@ -165,12 +173,14 @@ uint32_t pmm_get_total_frames(void) {
 }
 
 uint32_t pmm_get_used_frames(void) {
+    spinlock_acquire(&pmm_lock);
     uint32_t used = 0;
     for (uint32_t f = 0; f < total_frames; f++) {
         if (bitmap_test(f)) {
             used++;
         }
     }
+    spinlock_release(&pmm_lock);
     return used;
 }
 

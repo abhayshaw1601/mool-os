@@ -1,4 +1,7 @@
 #include "vga.h"
+#include "sync.h"
+
+static spinlock_t vga_lock = {0, 0};
 
 static uint16_t* const vga_buffer = VGA_MEMORY;
 static uint8_t cursor_row = 0;
@@ -29,15 +32,18 @@ static void vga_scroll(void) {
 }
 
 void vga_clear(void) {
+    spinlock_acquire(&vga_lock);
     uint16_t blank = vga_entry(' ', text_color);
     for (int i = 0; i < VGA_WIDTH * VGA_HEIGHT; i++) {
         vga_buffer[i] = blank;
     }
     cursor_row = 0;
     cursor_col = 0;
+    spinlock_release(&vga_lock);
 }
 
 void vga_putchar(char c) {
+    spinlock_acquire(&vga_lock);
     if (c == '\n') {
         cursor_col = 0;
         cursor_row++;
@@ -63,6 +69,7 @@ void vga_putchar(char c) {
     if (cursor_row >= VGA_HEIGHT) {
         vga_scroll();
     }
+    spinlock_release(&vga_lock);
 }
 
 void vga_puts(const char* str) {
