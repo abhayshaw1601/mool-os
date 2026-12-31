@@ -10,12 +10,14 @@ LDFLAGS  = -m elf_i386 -T kernel/linker.ld
 
 # Sources and objects
 ASM_SRCS = boot/boot.asm kernel/isr.asm kernel/switch.asm kernel/usermode_asm.asm
-C_SRCS   = kernel/kernel.c kernel/vga.c kernel/gdt.c kernel/tss.c kernel/idt.c kernel/pic.c kernel/timer.c kernel/keyboard.c kernel/string.c kernel/shell.c kernel/pmm.c kernel/paging.c kernel/heap.c kernel/thread.c kernel/sync.c kernel/usermode.c kernel/syscall.c kernel/vfs.c
+C_SRCS   = kernel/kernel.c kernel/vga.c kernel/gdt.c kernel/tss.c kernel/idt.c kernel/pic.c kernel/timer.c kernel/keyboard.c kernel/string.c kernel/shell.c kernel/pmm.c kernel/paging.c kernel/heap.c kernel/thread.c kernel/sync.c kernel/usermode.c kernel/syscall.c kernel/vfs.c kernel/initrd.c
 OBJS     = $(ASM_SRCS:.asm=.o) $(C_SRCS:.c=.o)
 
 # Output targets
 KERNEL = kernel.bin
+INITRD = initrd.img
 ISO    = mool.iso
+MKINITRD = tools/mkinitrd
 
 .PHONY: all run debug clean
 
@@ -30,9 +32,16 @@ all: $(ISO)
 $(KERNEL): $(OBJS) kernel/linker.ld
 	$(LD) $(LDFLAGS) -o $@ $(OBJS)
 
-$(ISO): $(KERNEL) boot/grub.cfg
+$(MKINITRD): tools/mkinitrd.c
+	$(CC) -Wall -Wextra -o $@ $<
+
+$(INITRD): $(MKINITRD) initrd_root/hello.txt
+	./$(MKINITRD) $(INITRD) initrd_root/hello.txt
+
+$(ISO): $(KERNEL) $(INITRD) boot/grub.cfg
 	mkdir -p isodir/boot/grub
 	cp $(KERNEL) isodir/boot/$(KERNEL)
+	cp $(INITRD) isodir/boot/$(INITRD)
 	cp boot/grub.cfg isodir/boot/grub/grub.cfg
 	grub-mkrescue -o $(ISO) isodir
 
@@ -43,4 +52,4 @@ debug: $(ISO)
 	qemu-system-i386 -cdrom $(ISO) -d int,cpu_reset -no-reboot
 
 clean:
-	rm -rf $(OBJS) $(KERNEL) $(ISO) isodir
+	rm -rf $(OBJS) $(KERNEL) $(INITRD) $(MKINITRD) $(ISO) isodir

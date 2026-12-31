@@ -3,6 +3,7 @@
 #include "timer.h"
 #include "pmm.h"
 #include "thread.h"
+#include "vfs.h"
 #include "vga.h"
 
 #define SHELL_BUF_SIZE 128
@@ -46,6 +47,8 @@ static void execute_command(const char* cmd) {
         vga_puts("  uptime       - show elapsed seconds since boot\n");
         vga_puts("  mem          - show physical memory stats\n");
         vga_puts("  threads      - show active kernel thread count\n");
+        vga_puts("  ls           - list files in initrd\n");
+        vga_puts("  cat <file>   - display contents of a file\n");
     } else if (strcmp(cmd, "clear") == 0) {
         vga_clear();
     } else if (strncmp(cmd, "echo ", 5) == 0) {
@@ -77,6 +80,42 @@ static void execute_command(const char* cmd) {
         vga_puts("Active threads: ");
         print_uint(thread_count());
         vga_putchar('\n');
+    } else if (strcmp(cmd, "ls") == 0) {
+        vfs_node_t* root = vfs_get_root();
+        if (root == 0) {
+            vga_puts("No filesystem mounted.\n");
+        } else {
+            uint32_t i = 0;
+            vfs_node_t* node;
+            while ((node = vfs_readdir(root, i++)) != 0) {
+                vga_puts(node->name);
+                vga_puts(" (");
+                print_uint(node->length);
+                vga_puts(" bytes)\n");
+            }
+        }
+    } else if (strncmp(cmd, "cat ", 4) == 0) {
+        vfs_node_t* root = vfs_get_root();
+        if (root == 0) {
+            vga_puts("No filesystem mounted.\n");
+        } else {
+            vfs_node_t* node = vfs_finddir(root, cmd + 4);
+            if (node == 0) {
+                vga_puts("File not found: ");
+                vga_puts(cmd + 4);
+                vga_putchar('\n');
+            } else {
+                uint8_t buf[128];
+                uint32_t offset = 0;
+                uint32_t n;
+                while ((n = vfs_read(node, offset, sizeof(buf), buf)) > 0) {
+                    for (uint32_t i = 0; i < n; i++) {
+                        vga_putchar((char)buf[i]);
+                    }
+                    offset += n;
+                }
+            }
+        }
     } else {
         vga_puts("Unknown command: ");
         vga_puts(cmd);

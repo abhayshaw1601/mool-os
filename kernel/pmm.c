@@ -5,6 +5,7 @@ static spinlock_t pmm_lock = {0, 0};
 
 #define MULTIBOOT2_MAGIC   0x36D76289
 #define MB2_TAG_END        0
+#define MB2_TAG_MODULE     3
 #define MB2_TAG_MMAP       6
 #define MB2_MMAP_AVAILABLE 1
 
@@ -31,6 +32,13 @@ struct mb2_tag_mmap {
     uint32_t size;
     uint32_t entry_size;
     uint32_t entry_version;
+} __attribute__((packed));
+
+struct mb2_tag_module {
+    uint32_t type;
+    uint32_t size;
+    uint32_t mod_start;
+    uint32_t mod_end;
 } __attribute__((packed));
 
 struct mb2_mmap_entry {
@@ -144,6 +152,22 @@ void pmm_init(uint32_t mb_magic, uint32_t mb_info_addr) {
 
     /* Reserve the Multiboot2 info structure */
     mark_region_used(mb_info_addr, mb->total_size);
+
+    /* Reserve any Multiboot2 modules (e.g., initrd.img) so PMM never overwrites them */
+    offset = sizeof(struct mb2_header);
+    while (offset < mb->total_size) {
+        struct mb2_tag* tag = (struct mb2_tag*)(mb_info_addr + offset);
+        if (tag->type == MB2_TAG_END) {
+            break;
+        }
+        if (tag->type == MB2_TAG_MODULE) {
+            struct mb2_tag_module* mod = (struct mb2_tag_module*)tag;
+            if (mod->mod_end > mod->mod_start) {
+                mark_region_used(mod->mod_start, mod->mod_end - mod->mod_start);
+            }
+        }
+        offset += (tag->size + 7) & ~7U;
+    }
 }
 
 uint32_t pmm_alloc_frame(void) {
