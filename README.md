@@ -50,10 +50,14 @@ kernel/
   syscall.c / .h  int 0x80 syscall dispatcher
   vfs.c / vfs.h   Virtual File System layer and fd 0/1/2 console table
   initrd.c / .h   Multiboot2 initrd reader mounted at /
+  elf.c / elf.h   ELF32 binary loader (PT_LOAD + USER paging)
 tools/
   mkinitrd.c      Host tool to pack files into initrd.img
 user/
   ulib.c / ulib.h User-space syscall wrappers
+  crt0.asm        User program entry stub (_start -> main -> exit)
+  user.ld         User program linker script (0x00804000)
+  hello.c         Sample Ring 3 ELF32 program
 Makefile          Build and QEMU targets
 plan.md           Development roadmap
 ```
@@ -75,5 +79,4 @@ plan.md           Development roadmap
 - Phase 4.3: `int 0x80` system call interface and `user/ulib.c`
 - Phase 5.1: VFS layer (`vfs_node_t`, `fd 0/1/2`, routed syscalls)
 - Phase 5.2: Initial ramdisk (`mkinitrd`, Multiboot2 module, `ls` and `cat`)
-
-Next: ELF32 binary loader and user-space programs.
+- Phase 5.3: ELF32 loader, user programs (`user/hello`), `ps` and `exec`

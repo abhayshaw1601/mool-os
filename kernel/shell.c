@@ -4,6 +4,8 @@
 #include "pmm.h"
 #include "thread.h"
 #include "vfs.h"
+#include "elf.h"
+#include "usermode.h"
 #include "vga.h"
 
 #define SHELL_BUF_SIZE 128
@@ -49,6 +51,8 @@ static void execute_command(const char* cmd) {
         vga_puts("  threads      - show active kernel thread count\n");
         vga_puts("  ls           - list files in initrd\n");
         vga_puts("  cat <file>   - display contents of a file\n");
+        vga_puts("  ps           - show active tasks\n");
+        vga_puts("  exec <prog>  - load and run an ELF binary from initrd\n");
     } else if (strcmp(cmd, "clear") == 0) {
         vga_clear();
     } else if (strncmp(cmd, "echo ", 5) == 0) {
@@ -113,6 +117,32 @@ static void execute_command(const char* cmd) {
                         vga_putchar((char)buf[i]);
                     }
                     offset += n;
+                }
+            }
+        }
+    } else if (strcmp(cmd, "ps") == 0) {
+        vga_puts("Active tasks: ");
+        print_uint(thread_count());
+        vga_puts(" (current PID: ");
+        thread_t* cur = thread_current();
+        print_uint(cur ? cur->id : 0);
+        vga_puts(")\n");
+    } else if (strncmp(cmd, "exec ", 5) == 0) {
+        vfs_node_t* root = vfs_get_root();
+        if (root == 0) {
+            vga_puts("No filesystem mounted.\n");
+        } else {
+            vfs_node_t* node = vfs_finddir(root, cmd + 5);
+            if (node == 0) {
+                vga_puts("Program not found: ");
+                vga_puts(cmd + 5);
+                vga_putchar('\n');
+            } else {
+                uint32_t entry = elf_load(node);
+                if (entry == 0) {
+                    vga_puts("Failed to load ELF binary.\n");
+                } else {
+                    usermode_run((void (*)(void))entry);
                 }
             }
         }
