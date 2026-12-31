@@ -48,6 +48,7 @@ kernel/
   usermode.c / .h User stack mapping and Ring 3 transition helper
   usermode_asm.asm enter_usermode iret stub (Ring 0 -> Ring 3)
   syscall.c / .h  int 0x80 syscall dispatcher
+  vfs.c / vfs.h   Virtual File System layer and fd 0/1/2 console table
 user/
   ulib.c / ulib.h User-space syscall wrappers
 Makefile          Build and QEMU targets
@@ -69,5 +70,6 @@ plan.md           Development roadmap
 - Phase 4.1: GDT Ring 3 segments and TSS (`ltr`)
 - Phase 4.2: User stack mapping and `enter_usermode` (`iret` to Ring 3)
 - Phase 4.3: `int 0x80` system call interface and `user/ulib.c`
+- Phase 5.1: VFS layer (`vfs_node_t`, `fd 0/1/2`, routed syscalls)
 
-Next: Phase 5 (VFS, initrd, ELF32 loader).
+Next: initial ramdisk (`initrd`) and ELF32 loader.

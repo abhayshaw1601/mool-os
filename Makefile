@@ -10,7 +10,7 @@ LDFLAGS  = -m elf_i386 -T kernel/linker.ld
 
 # Sources and objects
 ASM_SRCS = boot/boot.asm kernel/isr.asm kernel/switch.asm kernel/usermode_asm.asm
-C_SRCS   = kernel/kernel.c kernel/vga.c kernel/gdt.c kernel/tss.c kernel/idt.c kernel/pic.c kernel/timer.c kernel/keyboard.c kernel/string.c kernel/shell.c kernel/pmm.c kernel/paging.c kernel/heap.c kernel/thread.c kernel/sync.c kernel/usermode.c kernel/syscall.c
+C_SRCS   = kernel/kernel.c kernel/vga.c kernel/gdt.c kernel/tss.c kernel/idt.c kernel/pic.c kernel/timer.c kernel/keyboard.c kernel/string.c kernel/shell.c kernel/pmm.c kernel/paging.c kernel/heap.c kernel/thread.c kernel/sync.c kernel/usermode.c kernel/syscall.c kernel/vfs.c
 OBJS     = $(ASM_SRCS:.asm=.o) $(C_SRCS:.c=.o)
 
 # Output targets

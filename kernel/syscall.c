@@ -1,6 +1,6 @@
 #include "syscall.h"
 #include "idt.h"
-#include "vga.h"
+#include "vfs.h"
 #include "thread.h"
 #include "heap.h"
 
@@ -18,18 +18,19 @@ void syscall_handler(registers_t* regs) {
             regs->eax = 0;
             break;
 
-        case SYS_READ:
-            /* Stdin/VFS read will be wired in Phase 5.1 */
-            regs->eax = 0;
+        case SYS_READ: {
+            vfs_node_t* node = vfs_get_fd((int)regs->ebx);
+            uint8_t* buf = (uint8_t*)regs->ecx;
+            uint32_t len = regs->edx;
+            regs->eax = (node != 0) ? vfs_read(node, 0, len, buf) : 0;
             break;
+        }
 
         case SYS_WRITE: {
-            const char* buf = (const char*)regs->ecx;
+            vfs_node_t* node = vfs_get_fd((int)regs->ebx);
+            const uint8_t* buf = (const uint8_t*)regs->ecx;
             uint32_t len = regs->edx;
-            for (uint32_t i = 0; i < len; i++) {
-                vga_putchar(buf[i]);
-            }
-            regs->eax = len;
+            regs->eax = (node != 0) ? vfs_write(node, 0, len, buf) : 0;
             break;
         }
 

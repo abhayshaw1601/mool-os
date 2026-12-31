@@ -10,6 +10,7 @@
 #include "heap.h"
 #include "thread.h"
 #include "syscall.h"
+#include "vfs.h"
 
 // P3.3 uncomment to test concurrency
 // static void thread_a(void) {
@@ -62,7 +63,10 @@ void kernel_main(uint32_t mb_magic, uint32_t mb_info_addr) {
     vga_puts("[OK] Kernel thread manager initialized.\n");
 
     syscall_init();
-    vga_puts("[OK] Syscall interface initialized (int 0x80).\n\n");
+    vga_puts("[OK] Syscall interface initialized (int 0x80).\n");
+
+    vfs_init();
+    vga_puts("[OK] VFS initialized (fd 0/1/2 -> console).\n\n");
     //p3.3 uncomment for concurrent threads test
     // thread_create(thread_a);
     // thread_create(thread_b);
